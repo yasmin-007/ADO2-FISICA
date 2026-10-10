@@ -3,52 +3,39 @@ import customtkinter as ctk
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
+
+
 # APARÊNCIA
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("green")
 
+
+
 # FUNÇÕES
 #        from fisica import funcao_plano, funcao_centripeta, funcao_arrasto
 # ============================================================
 
-def funcao_plano(m1, m2, theta, mu, t):
-    """
-    receber função do SISTEMA 1 — plano inclinado com atrito e tração.
-    Entradas: m1, m2 (kg), theta (graus), mu (µs = µk), t (vetor, s)
-    Retorna:  x (vetor), v (vetor), a (float, m/s²),
-              tracao (float, N), situacao (texto: "Movimento" ou
-              "Equilíbrio estático")
-    """
-    # receber função do plano inclinado
-    x = np.zeros_like(t)
-    v = np.zeros_like(t)
-    a = 0.0
-    tracao = 0.0
-    situacao = "— (aguardando função)"
-    return x, v, a, tracao, situacao
+# SISTEMA 1 — plano inclinado
+from sistema1 import funcao_plano
 
-def funcao_centripeta(m, v, R, t):
-    """
-    receber função do SISTEMA 2 — força centrípeta (MCU).
-    Entradas: m (kg), v (m/s), R (m), t (vetor, s)
-    Retorna:  x (vetor), y (vetor), omega (float, rad/s), Fc (float, N)
-    """
-    # receber função da força centrípeta
-    x = np.zeros_like(t)
-    y = np.zeros_like(t)
-    omega = 1.0   # não pode ser 0 (a interface usa para calcular o período)
-    Fc = 0.0
-    return x, y, omega, Fc
 
-# SISTEMA 3 — força de arrasto (arquivo sistema3_arrasto.py)
-from força_arrasto import funcao_arrasto
+# SISTEMA 2 — força centrípeta
+from sistema2 import funcao_centripeta
+
+
+# SISTEMA 3 — força de arrasto
+from sistema3 import funcao_arrasto
+
+
 
 # FUNÇÕES AUXILIARES DA INTERFACE
+
 
 def formatar(valor, casas=2):
     """Número com vírgula decimal (padrão brasileiro)."""
     return f"{valor:.{casas}f}".replace(".", ",")
+
 
 SISTEMAS = [
     "Plano inclinado",
@@ -58,7 +45,9 @@ SISTEMAS = [
 
 TEMPO_PLANO = 5.0  # duração (s) do gráfico do plano inclinado
 
+
 class Aplicativo(ctk.CTk):
+
 
     # CONSTRUÇÃO DE WIDGETS REUTILIZÁVEIS
 
@@ -152,6 +141,7 @@ class Aplicativo(ctk.CTk):
             labelcolor="white",
             fontsize=9
         )
+
 
     # TROCA DE SISTEMA
 
@@ -315,6 +305,7 @@ class Aplicativo(ctk.CTk):
 
         # PAINEL DO GRÁFICO
 
+
         self.painel_grafico = ctk.CTkFrame(
             area,
             fg_color=self.COR_PAINEL,
@@ -338,6 +329,7 @@ class Aplicativo(ctk.CTk):
         )
         self.subtitulo_grafico.pack(padx=20, pady=(3, 10), anchor="w")
 
+
         self.figura = Figure(figsize=(7, 5), layout="constrained")
         self.figura.patch.set_facecolor(self.COR_PAINEL)
 
@@ -351,6 +343,7 @@ class Aplicativo(ctk.CTk):
 
 
         # PAINEL: PLANO INCLINADO
+
 
         self.painel_plano = ctk.CTkFrame(
             self.painel_controles,
@@ -390,6 +383,7 @@ class Aplicativo(ctk.CTk):
 
         # PAINEL: FORÇA CENTRÍPETA
 
+
         self.painel_centripeta = ctk.CTkFrame(
             self.painel_controles,
             fg_color="transparent"
@@ -419,6 +413,7 @@ class Aplicativo(ctk.CTk):
         )
 
         # PAINEL: FORÇA DE ARRASTO
+
 
         self.painel_arrasto = ctk.CTkFrame(
             self.painel_controles,
@@ -469,6 +464,7 @@ class Aplicativo(ctk.CTk):
 
     # PLANO INCLINADO
 
+
     def atualizar_plano(self):
         m1 = self.slider_m1.get()
         m2 = self.slider_m2.get()
@@ -510,6 +506,7 @@ class Aplicativo(ctk.CTk):
 
 
     # FORÇA CENTRÍPETA
+
 
     def atualizar_centripeta(self):
         m = self.slider_massa_centripeta.get()
@@ -586,6 +583,7 @@ class Aplicativo(ctk.CTk):
 
     # FORÇA DE ARRASTO
 
+
     def trocar_modo_arrasto(self, modo):
         # O coeficiente muda de significado e de escala conforme o modelo
         if modo == "Linear":
@@ -608,8 +606,9 @@ class Aplicativo(ctk.CTk):
         g = self.slider_gravidade.get()
         modo = self.modo_arrasto.get()
 
-        # CHAMADA: sistema 3 (força de arrasto)
+        # <<< CHAMADA: sistema 3 (força de arrasto)
         # 1ª chamada com um único instante, só para obter v_terminal
+        # (a interface usa para escolher até que tempo desenhar).
         # Esperado: v(t), y(t) com arrasto, v_terminal,
         #           v(t) e y(t) da queda livre (sem arrasto)
         _, _, v_term, _, _ = funcao_arrasto(m, coef, modo, np.array([0.0]), g)
@@ -662,6 +661,7 @@ class Aplicativo(ctk.CTk):
     def fechar(self):
         self.parar_animacao()
         self.destroy()
+
 
 # ============================================================
 # EXECUÇÃO
