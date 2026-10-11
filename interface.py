@@ -12,10 +12,6 @@ ctk.set_default_color_theme("green")
 
 
 
-# FUNÇÕES
-#        from fisica import funcao_plano, funcao_centripeta, funcao_arrasto
-# ============================================================
-
 # SISTEMA 1 — plano inclinado
 from sistema1 import funcao_plano
 
@@ -30,7 +26,6 @@ from sistema3 import funcao_arrasto
 
 
 # FUNÇÕES AUXILIARES DA INTERFACE
-
 
 def formatar(valor, casas=2):
     """Número com vírgula decimal (padrão brasileiro)."""
@@ -205,7 +200,6 @@ class Aplicativo(ctk.CTk):
         self.grid_rowconfigure(0, weight=1)
 
         # SIDEBAR
-
         self.sidebar = ctk.CTkFrame(
             self,
             width=240,
@@ -305,7 +299,6 @@ class Aplicativo(ctk.CTk):
 
         # PAINEL DO GRÁFICO
 
-
         self.painel_grafico = ctk.CTkFrame(
             area,
             fg_color=self.COR_PAINEL,
@@ -343,8 +336,6 @@ class Aplicativo(ctk.CTk):
 
 
         # PAINEL: PLANO INCLINADO
-
-
         self.painel_plano = ctk.CTkFrame(
             self.painel_controles,
             fg_color="transparent"
@@ -382,8 +373,6 @@ class Aplicativo(ctk.CTk):
 
 
         # PAINEL: FORÇA CENTRÍPETA
-
-
         self.painel_centripeta = ctk.CTkFrame(
             self.painel_controles,
             fg_color="transparent"
@@ -413,8 +402,6 @@ class Aplicativo(ctk.CTk):
         )
 
         # PAINEL: FORÇA DE ARRASTO
-
-
         self.painel_arrasto = ctk.CTkFrame(
             self.painel_controles,
             fg_color="transparent"
@@ -463,8 +450,6 @@ class Aplicativo(ctk.CTk):
 
 
     # PLANO INCLINADO
-
-
     def atualizar_plano(self):
         m1 = self.slider_m1.get()
         m2 = self.slider_m2.get()
@@ -506,8 +491,6 @@ class Aplicativo(ctk.CTk):
 
 
     # FORÇA CENTRÍPETA
-
-
     def atualizar_centripeta(self):
         m = self.slider_massa_centripeta.get()
         v = self.slider_velocidade.get()
@@ -582,8 +565,6 @@ class Aplicativo(ctk.CTk):
             self.anim_id = None
 
     # FORÇA DE ARRASTO
-
-
     def trocar_modo_arrasto(self, modo):
         # O coeficiente muda de significado e de escala conforme o modelo
         if modo == "Linear":
@@ -606,18 +587,18 @@ class Aplicativo(ctk.CTk):
         g = self.slider_gravidade.get()
         modo = self.modo_arrasto.get()
 
-        # <<< CHAMADA: sistema 3 (força de arrasto)
+        # CHAMADA: sistema 3 (força de arrasto)
         # 1ª chamada com um único instante, só para obter v_terminal
         # (a interface usa para escolher até que tempo desenhar).
         # Esperado: v(t), y(t) com arrasto, v_terminal,
-        #           v(t) e y(t) da queda livre (sem arrasto)
+        # v(t) e y(t) da queda livre (sem arrasto)
         _, _, v_term, _, _ = funcao_arrasto(m, coef, modo, np.array([0.0]), g)
 
         # Tempo de simulação ≈ 5 × (v_terminal / g): a curva já saturou
         t_final = 5 * v_term / g
         t = np.linspace(0, t_final, 400)
 
-        # <<< CHAMADA: mesma função, agora sobre o vetor t completo
+        #CHAMADA: mesma função, agora sobre o vetor t completo
         v, y, v_term, v_livre, y_livre = funcao_arrasto(m, coef, modo, t, g)
 
         self.resultado_velocidade_terminal.configure(
@@ -663,9 +644,8 @@ class Aplicativo(ctk.CTk):
         self.destroy()
 
 
-# ============================================================
+
 # EXECUÇÃO
-# ============================================================
 
 if __name__ == "__main__":
     app = Aplicativo()
